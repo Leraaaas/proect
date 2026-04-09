@@ -1,0 +1,70 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список задач</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<form method="get">
+    <input type="text" name="search" value="{{ request.GET.search }}" placeholder="Поиск задачи">
+
+    <select name="project">
+        <option value="">Все проекты</option>
+        {% for project in projects %}
+            <option value="{{project.id}}">{{ project.name }}</option>
+        {% endfor %}
+    </select>
+    <select name="status">
+        <option value=""> все статусы </option>
+        <option value="todo"{% if request.GET.status == "todo" %}selected{% endif %}> к выполнению </option>
+        <option value="in_progress"{% if request.GET.status == "in_progress" %}selected{% endif %}> в работе </option>
+        <option value="done"{% if request.GET.status == "done" %}selected{% endif %}> сделано </option>
+        <option value="canceled" {% if request.GET.status == "canceled" %}selected{% endif %}> отменено </option>
+    </select>
+
+     <select name="priority">
+        <option value=""> любой приоритет </option>
+        <option value="low"> низкий </option>
+        <option value="medium">средний </option>
+        <option value="high"> высокий </option>
+    </select>
+
+    <select name="assignee">
+        <option value=""> любой исполнитель </option>
+        {% for user in users %}
+        <option value="{{ user.id }}"> {{ user.full_name }} </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Применить</button>
+</form>
+
+<h1>Список задач</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>НАЗВАНИЕ</th>
+                <th>ПРОЕКТ</th>
+                <th>ИСПОЛНИТЕЛЬ</th>
+                <th>СТАТУС</th>
+                <th>ПРИОРИТЕТ</th>
+                <th>ДЕДЛАЙН</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in tasks %}
+            <tr class="{% if task.is_overdue %} overdue{% elif task.is_due_soon %} due_soon{% endif %}">
+                <td>{{ task.title }}</td>
+                <td>{{ task.project.name }}</td>
+                <td>{{ task.assignee.full_name }}</td>
+                <td>{{ task.get_status_display }}</td>
+                <td>{{ task.get_priority_display }}</td>
+                <td>{{ task.due_date }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
